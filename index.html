@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remedial PKK (Produk Kreatif Kewirausahaan) - Batas Kesalahan 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles untuk animasi feedback */
+        .answer-feedback {
+            transition: background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-100 to-emerald-100">
+
+    <div id="game-container" class="bg-white shadow-2xl rounded-xl w-full max-w-4xl p-6 md:p-10 border-t-8 border-violet-600">
+        
+        <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 text-center mb-6">
+            Remedial PKK (Produk Kreatif Kewirausahaan)
+        </h1>
+
+        <div id="status-area" class="grid grid-cols-3 gap-4 text-center mb-8 font-medium text-lg">
+            <div class="bg-violet-100 p-3 rounded-lg shadow-md border border-violet-300">
+                Soal: <span id="question-number" class="font-bold text-violet-700">1/40</span>
+            </div>
+            <div class="bg-emerald-100 p-3 rounded-lg shadow-md border border-emerald-300">
+                Skor Benar: <span id="score" class="font-bold text-emerald-700">0</span>
+            </div>
+            <div class="bg-red-100 p-3 rounded-lg shadow-md border border-red-300">
+                Kesalahan: <span id="mistakes" class="font-bold text-red-700">0/5</span>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="mb-8 p-4 bg-violet-50 rounded-lg border-l-4 border-violet-600">
+                <p id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800"></p>
+            </div>
+
+            <div id="options-container" class="space-y-4">
+                </div>
+        </div>
+
+        <div id="result-area" class="text-center p-10 hidden">
+            <h2 id="result-message" class="text-4xl font-extrabold mb-4"></h2>
+            <p id="final-score" class="text-2xl mb-6"></p>
+            <button id="restart-button" class="px-8 py-3 bg-emerald-600 text-white font-bold rounded-lg shadow-lg hover:bg-emerald-700 transition duration-300">
+                <span class="mr-2">🔄</span>Mulai Ulang
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Kuis 40 Soal PKK (Data Soal Tetap Sama)
+        const quizData = [
+            {
+                q: "Apa yang menjadi kunci utama keberhasilan seorang wirausahawan dalam menghadapi persaingan pasar?",
+                options: ["Modal besar", "Kreativitas dan inovasi", "Lokasi strategis", "Banyak relasi", "Harga murah"],
+                a: "Kreativitas dan inovasi"
+            },
+            {
+                q: "Tahap awal dalam proses perencanaan usaha adalah...",
+                options: ["Menghitung modal", "Menyusun laporan keuangan", "Melakukan riset pasar", "Merekrut karyawan", "Membuat legalitas usaha"],
+                a: "Melakukan riset pasar"
+            },
+            {
+                q: "Berikut ini yang BUKAN merupakan karakteristik penting seorang wirausahawan adalah...",
+                options: ["Berani mengambil risiko", "Berorientasi pada hasil", "Cepat puas", "Jujur dan tekun", "Mandiri dan disiplin"],
+                a: "Cepat puas"
+            },
+            {
+                q: "Istilah 'Break-Even Point' (BEP) dalam kewirausahaan merujuk pada kondisi...",
+                options: ["Titik balik modal", "Kerugian maksimum", "Laba tertinggi", "Penjualan terendah", "Biaya termahal"],
+                a: "Titik balik modal"
+            },
+            {
+                q: "Apa fungsi utama dari 'Business Plan' (Rencana Bisnis)?",
+                options: ["Sebagai dokumen legalitas usaha", "Sebagai panduan operasional dan peta jalan usaha", "Sebagai media promosi", "Sebagai syarat mendapatkan pinjaman bank", "Sebagai arsip perusahaan"],
+                a: "Sebagai panduan operasional dan peta jalan usaha"
+            },
+            {
+                q: "Salah satu contoh peluang usaha dari bidang kerajinan dengan memanfaatkan limbah adalah...",
+                options: ["Membuat tas dari kulit sapi", "Membuat kursi dari rotan", "Membuat hiasan dari botol plastik bekas", "Membuat batik tulis", "Membuat patung dari kayu jati"],
+                a: "Membuat hiasan dari botol plastik bekas"
+            },
+            {
+                q: "Metode pemasaran yang fokus pada interaksi langsung dengan konsumen disebut...",
+                options: ["Digital marketing", "Personal selling", "Content marketing", "Iklan cetak", "Telemarketing"],
+                a: "Personal selling"
+            },
+            {
+                q: "Apa yang dimaksud dengan 'Target Market'?",
+                options: ["Tempat berdagang", "Kelompok konsumen yang spesifik yang akan dilayani", "Harga jual produk", "Strategi promosi", "Jenis produk yang dijual"],
+                a: "Kelompok konsumen yang spesifik yang akan dilayani"
+            },
+            {
+                q: "Sikap mental untuk selalu ingin membuat sesuatu yang baru dan berbeda adalah...",
+                options: ["Inovasi", "Motivasi", "Apresiasi", "Adaptasi", "Akomodasi"],
+                a: "Inovasi"
+            },
+            {
+                q: "Berikut ini yang termasuk dalam 'biaya tetap' (fixed cost) suatu usaha adalah...",
+                options: ["Biaya pembelian bahan baku", "Gaji pegawai tetap", "Biaya listrik dan air (variabel)", "Biaya komisi penjualan", "Biaya pengiriman barang"],
+                a: "Gaji pegawai tetap"
+            },
+            {
+                q: "Prinsip '4P' dalam bauran pemasaran (Marketing Mix) meliputi...",
+                options: ["Planning, People, Profit, Partnership", "Product, Price, Place, Promotion", "Process, Production, Packaging, Position", "Peluang, Potensi, Prioritas, Publikasi", "Proses, Pelayanan, Pengemasan, Pembayaran"],
+                a: "Product, Price, Place, Promotion"
+            },
+            {
+                q: "Dalam analisis SWOT, 'Weakness' (Kelemahan) adalah faktor yang berasal dari...",
+                options: ["Lingkungan luar usaha", "Pesaing bisnis", "Internal perusahaan", "Regulasi pemerintah", "Perubahan tren pasar"],
+                a: "Internal perusahaan"
+            },
+            {
+                q: "Pengemasan produk yang baik bertujuan untuk...",
+                options: ["Hanya untuk keindahan", "Melindungi produk dan meningkatkan daya tarik", "Menurunkan harga jual", "Mempercepat proses produksi", "Mengurangi biaya distribusi"],
+                a: "Melindungi produk dan meningkatkan daya tarik"
+            },
+            {
+                q: "Kemampuan untuk melihat hal-hal yang tidak dilihat orang lain, kemudian menjadikannya sebagai peluang disebut...",
+                options: ["Visi", "Imajinasi", "Kreativitas", "Analisis", "Empati"],
+                a: "Kreativitas"
+            },
+            {
+                q: "Sumber daya yang paling penting dalam kewirausahaan, selain modal uang, adalah...",
+                options: ["Bangunan", "Mesin produksi", "Sumber daya manusia (SDM)", "Kendaraan operasional", "Legalitas usaha"],
+                a: "Sumber daya manusia (SDM)"
+            },
+            {
+                q: "Apa yang harus dilakukan wirausahawan setelah produk selesai dibuat sebelum dipasarkan secara massal?",
+                options: ["Menghitung laba", "Melakukan uji coba (testing) produk", "Mengajukan pinjaman", "Mengganti bahan baku", "Mengevaluasi kinerja karyawan"],
+                a: "Melakukan uji coba (testing) produk"
+            },
+            {
+                q: "Etika dalam berwirausaha yang paling mendasar adalah...",
+                options: ["Menjual dengan harga tinggi", "Memberi diskon besar", "Jujur dan bertanggung jawab", "Beriklan secara masif", "Meniru produk pesaing"],
+                a: "Jujur dan bertanggung jawab"
+            },
+            {
+                q: "Risiko yang dihadapi wirausahawan karena adanya perubahan selera konsumen termasuk dalam risiko...",
+                options: ["Keuangan", "Operasional", "Pasar", "Alam", "Teknis"],
+                a: "Pasar"
+            },
+            {
+                q: "Pengelolaan dana kas kecil untuk kebutuhan sehari-hari usaha disebut...",
+                options: ["Akuntansi", "Pembukuan", "Inventaris", "Petty cash management", "Auditing"],
+                a: "Petty cash management"
+            },
+            {
+                q: "Konsep yang digunakan untuk mengidentifikasi pesaing, pelanggan, dan tren pasar adalah...",
+                options: ["Anggaran", "Studi kelayakan usaha", "Perizinan", "Jaminan", "Prosedur"],
+                a: "Studi kelayakan usaha"
+            },
+            {
+                q: "Berikut ini yang BUKAN termasuk aspek legalitas yang diperlukan dalam mendirikan usaha formal adalah...",
+                options: ["Surat Izin Usaha Perdagangan (SIUP)", "Tanda Daftar Perusahaan (TDP)", "Nomor Pokok Wajib Pajak (NPWP)", "Surat Keterangan Sehat", "Izin Mendirikan Bangunan (IMB)"],
+                a: "Surat Keterangan Sehat"
+            },
+            {
+                q: "Strategi penetapan harga produk baru yang ditetapkan dengan harga tinggi di awal disebut...",
+                options: ["Penetration pricing", "Skimming pricing", "Psychological pricing", "Cost-plus pricing", "Loss leader"],
+                a: "Skimming pricing"
+            },
+            {
+                q: "Bagian dari business plan yang menjelaskan secara ringkas keseluruhan isi dokumen adalah...",
+                options: ["Lampiran", "Rangkuman Eksekutif (Executive Summary)", "Analisis Pasar", "Laporan Keuangan", "Deskripsi Produk"],
+                a: "Rangkuman Eksekutif (Executive Summary)"
+            },
+            {
+                q: "Proses pengubahan bahan mentah menjadi barang jadi atau setengah jadi disebut...",
+                options: ["Distribusi", "Pemasaran", "Konsumsi", "Produksi", "Akuntansi"],
+                a: "Produksi"
+            },
+            {
+                q: "Alasan utama seorang wirausahawan harus melakukan pembukuan keuangan adalah...",
+                options: ["Memenuhi syarat perbankan", "Mengetahui posisi dan kinerja keuangan usaha", "Membuat karyawan sibuk", "Menghemat biaya operasional", "Meningkatkan penjualan"],
+                a: "Mengetahui posisi dan kinerja keuangan usaha"
+            },
+            {
+                q: "Pendekatan 'Jemput Bola' dalam pemasaran merupakan contoh dari strategi...",
+                options: ["Pasif", "Reaktif", "Proaktif", "Defensif", "Statis"],
+                a: "Proaktif"
+            },
+            {
+                q: "Jenis wirausaha yang fokus pada penyediaan layanan/jasa kepada pelanggan disebut...",
+                options: ["Wirausaha manufaktur", "Wirausaha perdagangan", "Wirausaha pertanian", "Wirausaha jasa", "Wirausaha kerajinan"],
+                a: "Wirausaha jasa"
+            },
+            {
+                q: "Apa yang menjadi fokus utama dalam Prakarya dan Kewirausahaan (PKK) di sekolah?",
+                options: ["Teori ekonomi murni", "Peningkatan keterampilan praktis dan semangat berwirausaha", "Analisis pasar modal", "Sejarah bisnis", "Ilmu hukum bisnis"],
+                a: "Peningkatan keterampilan praktis dan semangat berwirausaha"
+            },
+            {
+                q: "Limbah yang berasal dari sisa-sisa kegiatan pertanian, peternakan, atau perkebunan disebut...",
+                options: ["Limbah B3", "Limbah industri", "Limbah domestik", "Limbah organik", "Limbah anorganik"],
+                a: "Limbah organik"
+            },
+            {
+                q: "Contoh kegiatan 'redesign' dalam kerajinan adalah...",
+                options: ["Membuat produk baru tanpa referensi", "Mengubah fungsi produk yang sudah ada", "Menduplikasi produk yang sukses di pasar", "Membuat kemasan yang lebih kecil", "Menjual produk di tempat yang berbeda"],
+                a: "Mengubah fungsi produk yang sudah ada"
+            },
+            {
+                q: "Modal yang berbentuk keahlian, ide, dan pengetahuan disebut...",
+                options: ["Modal finansial", "Modal sosial", "Modal intelektual", "Modal fisik", "Modal operasional"],
+                a: "Modal intelektual"
+            },
+            {
+                q: "Apa yang harus dipertimbangkan pertama kali saat memilih lokasi usaha?",
+                options: ["Ketersediaan air bersih", "Kedekatan dengan rumah wirausahawan", "Aksesibilitas dan target pasar", "Ukuran bangunan", "Kecepatan internet"],
+                a: "Aksesibilitas dan target pasar"
+            },
+            {
+                q: "Istilah untuk hak eksklusif yang diberikan kepada pencipta atas hasil karyanya dalam bidang seni dan ilmu pengetahuan adalah...",
+                options: ["Hak Paten", "Hak Merek", "Hak Cipta", "Hak Usaha", "Hak Guna"],
+                a: "Hak Cipta"
+            },
+            {
+                q: "Manfaat utama dari memiliki jaringan (networking) bagi wirausahawan adalah...",
+                options: ["Mendapatkan pinjaman tanpa bunga", "Meningkatkan peluang kerja sama dan pemasaran", "Mengurangi pajak", "Mempermudah izin usaha", "Menjamin produk laku di pasaran"],
+                a: "Meningkatkan peluang kerja sama dan pemasaran"
+            },
+            {
+                q: "Laporan keuangan yang menyajikan pendapatan dan beban untuk menentukan laba atau rugi bersih selama periode tertentu adalah...",
+                options: ["Neraca", "Laporan Arus Kas", "Laporan Perubahan Modal", "Laporan Laba Rugi", "Jurnal Umum"],
+                a: "Laporan Laba Rugi"
+            },
+            {
+                q: "Sikap 'Pantang Menyerah' sangat dibutuhkan wirausahawan karena...",
+                options: ["Usaha selalu mudah dijalankan", "Modal selalu tersedia", "Kegagalan adalah bagian dari proses", "Pesaing sangat sedikit", "Produk selalu diminati"],
+                a: "Kegagalan adalah bagian dari proses"
+            },
+            {
+                q: "Penyusutan nilai aset tetap (seperti mesin atau bangunan) dari waktu ke waktu disebut...",
+                options: ["Apresiasi", "Amortisasi", "Depresiasi", "Inflasi", "Deflasi"],
+                a: "Depresiasi"
+            },
+            {
+                q: "Proses penganalisisan lingkungan internal dan eksternal yang kritis terhadap usaha disebut...",
+                options: ["Analisis Porter 5 Forces", "Analisis PESTLE", "Analisis SWOT", "Analisis BCG Matrix", "Analisis Regresi"],
+                a: "Analisis SWOT"
+            },
+            {
+                q: "Yang termasuk kategori 'biaya variabel' dalam produksi adalah...",
+                options: ["Sewa gedung bulanan", "Gaji manajer", "Biaya bahan baku", "Asuransi tahunan", "Pembayaran utang"],
+                a: "Biaya bahan baku"
+            },
+            {
+                q: "Konsep kerajinan yang menitikberatkan pada fungsi dan kemudahan penggunaan disebut...",
+                options: ["Estetika", "Ergonomi", "Simetris", "Kontemporer", "Ornamen"],
+                a: "Ergonomi"
+            }
+        ];
+
+        // Variabel Global Game State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let mistakes = 0;
+        const maxMistakes = 5;
+        let shuffledQuizData = [];
+
+        // DOM Elements
+        const statusArea = document.getElementById('status-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const scoreEl = document.getElementById('score');
+        const mistakesEl = document.getElementById('mistakes');
+        const quizArea = document.getElementById('quiz-area');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultArea = document.getElementById('result-area');
+        const resultMessageEl = document.getElementById('result-message');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartButton = document.getElementById('restart-button');
+
+        // --- Fungsi Utilitas ---
+
+        /**
+         * Mengacak elemen dalam array menggunakan algoritma Fisher-Yates (Knuth shuffle).
+         * @param {Array} array Array yang akan diacak.
+         * @returns {Array} Array yang sudah teracak.
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Fungsi Utama Game ---
+
+        /**
+         * Menginisialisasi atau memulai ulang permainan.
+         */
+        function initializeGame() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            mistakes = 0;
+            // Acak urutan soal (untuk variasi setiap permainan baru)
+            shuffledQuizData = shuffleArray([...quizData]); 
+
+            // Tampilkan kembali area kuis dan sembunyikan hasil
+            quizArea.classList.remove('hidden');
+            statusArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            
+            updateStatusDisplay();
+            showQuestion();
+        }
+
+        /**
+         * Menampilkan pertanyaan dan opsi ke layar.
+         */
+        function showQuestion() {
+            if (currentQuestionIndex >= shuffledQuizData.length) {
+                // Semua soal terjawab
+                endGame(true); // Kondisi Menang
+                return;
+            }
+
+            const currentQ = shuffledQuizData[currentQuestionIndex];
+            questionTextEl.textContent = `Soal ${currentQuestionIndex + 1}: ${currentQ.q}`;
+
+            // Buat array opsi yang akan diacak
+            const optionsToShuffle = [...currentQ.options];
+            shuffleArray(optionsToShuffle); 
+            
+            optionsContainer.innerHTML = ''; // Bersihkan opsi sebelumnya
+
+            const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+
+            // Render opsi jawaban
+            optionsToShuffle.forEach((optionText, index) => {
+                const button = document.createElement('button');
+                button.textContent = `${optionLabels[index]}. ${optionText}`;
+                button.setAttribute('data-answer', optionText);
+                // Warna hover diubah ke emerald-100 agar sejalan dengan skema warna baru
+                button.className = 'w-full text-left py-3 px-4 bg-gray-200 hover:bg-emerald-100 rounded-lg text-gray-800 font-semibold answer-feedback transition duration-200 ease-in-out transform hover:scale-[1.01] shadow-md';
+                button.onclick = () => checkAnswer(button, optionText, currentQ.a);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Memeriksa jawaban pengguna dan memberikan feedback.
+         * @param {HTMLElement} buttonTombol yang ditekan.
+         * @param {string} selectedJawaban yang dipilih pengguna.
+         * @param {string} correctJawaban yang benar.
+         */
+        function checkAnswer(button, selected, correct) {
+            // Menonaktifkan semua tombol opsi untuk mencegah klik ganda
+            Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+
+            const isCorrect = selected === correct;
+
+            if (isCorrect) {
+                // Feedback Benar (Hijau Emerald)
+                button.classList.remove('bg-gray-200', 'hover:bg-emerald-100');
+                button.classList.add('bg-emerald-500', 'text-white', 'shadow-emerald-500/50');
+                score++;
+                
+                // Lanjut ke soal berikutnya setelah feedback
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    updateStatusDisplay();
+                    showQuestion();
+                }, 800); // Tunda 0.8 detik
+            } else {
+                // Feedback Salah (Merah)
+                button.classList.remove('bg-gray-200', 'hover:bg-emerald-100');
+                button.classList.add('bg-red-500', 'text-white', 'shadow-red-500/50');
+                mistakes++;
+                
+                // Tandai jawaban yang benar (Biru Violet)
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.getAttribute('data-answer') === correct) {
+                        btn.classList.remove('bg-gray-200');
+                        btn.classList.add('bg-violet-500', 'text-white', 'shadow-violet-500/50', 'border-2', 'border-violet-700');
+                    }
+                });
+
+                updateStatusDisplay();
+                
+                if (mistakes > maxMistakes) {
+                    // Kondisi Game Over
+                    setTimeout(() => endGame(false), 800);
+                } else {
+                    // Lanjut ke soal berikutnya setelah feedback
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        showQuestion();
+                    }, 1500); // Tunda 1.5 detik agar pengguna bisa melihat jawaban yang benar
+                }
+            }
+        }
+
+        /**
+         * Memperbarui tampilan status game (Nomor Soal, Skor, Kesalahan).
+         */
+        function updateStatusDisplay() {
+            questionNumberEl.textContent = `${Math.min(currentQuestionIndex + 1, shuffledQuizData.length)}/${shuffledQuizData.length}`;
+            scoreEl.textContent = score;
+            mistakesEl.textContent = `${mistakes}/${maxMistakes}`;
+        }
+
+        /**
+         * Mengakhiri permainan dan menampilkan hasil.
+         * @param {boolean} isWin True jika menang, False jika Game Over.
+         */
+        function endGame(isWin) {
+            quizArea.classList.add('hidden');
+            statusArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            finalScoreEl.textContent = `Skor Benar Anda: ${score} dari ${shuffledQuizData.length} soal.`;
+
+            if (isWin) {
+                resultMessageEl.textContent = "🏆 Selamat! Anda berhasil menyelesaikan tantangan Remedial!";
+                resultMessageEl.classList.add('text-emerald-600');
+                resultMessageEl.classList.remove('text-red-600');
+                finalScoreEl.textContent += ` Jumlah Kesalahan: ${mistakes}.`;
+            } else {
+                resultMessageEl.textContent = "❌ Game Over! Kesalahan melebihi batas 5. Coba lagi!";
+                resultMessageEl.classList.add('text-red-600');
+                resultMessageEl.classList.remove('text-emerald-600');
+                finalScoreEl.textContent += ` Jumlah Kesalahan: ${mistakes}.`;
+            }
+        }
+
+        // --- Event Listener ---
+        restartButton.addEventListener('click', initializeGame);
+
+        // Inisialisasi Game saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initializeGame);
+
+    </script>
+</body>
+</html>
